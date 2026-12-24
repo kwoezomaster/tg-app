@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OFF3R BOT — by.nobody</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0d;
+      --card: rgba(19, 19, 26, 0.88);
+      --border: rgba(255, 36, 66, 0.24);
+      --red: #ff2442;
+      --red-dark: #b8001f;
+      --red-glow: rgba(255, 36, 66, 0.32);
+      --text: #ffffff;
+      --muted: #9a9aa6;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% -5%, rgba(255, 36, 66, 0.22), transparent 45%),
+        radial-gradient(circle at 90% 105%, rgba(184, 0, 31, 0.20), transparent 45%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Экраны (вкладки) */
+    .tab-page {
+      display: none;
+      animation: fadeIn 0.24s ease;
+    }
+    .tab-page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Карточки */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: 12px;
+    }
+
+    /* Хедер главной */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 16px;
+      background: linear-gradient(145deg, rgba(255, 36, 66, 0.14), rgba(19, 19, 26, 0.92));
+      border: 1px solid rgba(255, 36, 66, 0.35);
+      box-shadow: 0 8px 28px rgba(255, 36, 66, 0.12);
+    }
+
+    .avatar-ring {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      box-shadow: 0 0 18px var(--red-glow);
+      flex-shrink: 0;
+    }
+
+    .avatar-ring.large {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #14141c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 36, 66, 0.18);
+      border: 1px solid rgba(255, 36, 66, 0.45);
+      color: #ff6b81;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sub-status {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4757;
+      box-shadow: 0 0 8px rgba(255, 71, 87, 0.7);
+    }
+
+    /* Кнопки */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      box-shadow: 0 6px 20px rgba(255, 36, 66, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .btn-outline-red {
+      background: rgba(255, 36, 66, 0.1);
+      border: 1px solid rgba(255, 36, 66, 0.4);
+      color: #ff6b81;
+    }
+
+    .btn-small {
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    /* Сетка быстрых действий */
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin: 16px 2px 10px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .quick-card:active {
+      transform: scale(0.97);
+      border-color: var(--red);
+    }
+    .quick-card.full {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(255, 36, 66, 0.2), rgba(19, 19, 26, 0.95));
+      border-color: rgba(255, 36, 66, 0.45);
+    }
+
+    .quick-icon {
+      font-size: 22px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .quick-card.full .quick-icon {
+      margin-bottom: 0;
+      font-size: 28px;
+    }
+    .quick-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .quick-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .links-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Тарифы */
+    .tariff-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .tariff-card:active {
+      transform: scale(0.98);
+    }
+    .tariff-card.popular {
+      border-color: rgba(255, 36, 66, 0.65);
+      box-shadow: 0 6px 24px rgba(255, 36, 66, 0.18);
+    }
+    .tariff-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .tariff-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .tariff-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .tariff-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ff6b81;
+      margin-bottom: 12px;
+    }
+    .note-box {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      padding: 8px 6px;
+    }
+
+    /* Профиль */
+    .profile-head {
+      text-align: center;
+      padding: 20px 16px;
+    }
+    .profile-name {
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .profile-username {
+      font-size: 14px;
+      color: #ff6b81;
+      margin-top: 2px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      color: var(--muted);
+    }
+    .info-val {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* FAQ аккордеон */
+    .faq-item {
+      padding: 0;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 15px 16px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .faq-q span.arrow {
+      color: var(--red);
+      transition: transform 0.2s ease;
+      font-size: 12px;
+    }
+    .faq-item.open .faq-q span.arrow {
+      transform: rotate(180deg);
+    }
+    .faq-a {
+      display: none;
+      padding: 0 16px 15px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .faq-item.open .faq-a {
+      display: block;
+    }
+
+    /* Поля ввода */
+    .input-group {
+      margin-bottom: 12px;
+    }
+    .input-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .input-field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--red);
+    }
+
+    .code-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px dashed rgba(255, 36, 66, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #ffb3be;
+      word-break: break-all;
+      margin: 10px 0;
+    }
+
+    .offer-preview {
+      background: rgba(255, 36, 66, 0.08);
+      border: 1px solid rgba(255, 36, 66, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Модалки */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #121218;
+      border: 1px solid rgba(255, 36, 66, 0.38);
+      border-radius: 22px;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Нижний таб-бар */
+    .tab-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(12, 12, 17, 0.94);
+      border-top: 1px solid rgba(255, 36, 66, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 50;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.15s ease;
+    }
+    .tab-btn .icon {
+      font-size: 19px;
+    }
+    .tab-btn.active {
+      color: var(--red);
+    }
+
+    /* Тост */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(255, 36, 66, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Скопировано!</div>
+
+  <div class="container">
+    <!-- ========== ВКЛАДКА 1: ГЛАВНАЯ ========== -->
+    <section id="tab-home" class="tab-page active">
+      <div class="card hero">
+        <div class="avatar-ring">
+          <div class="avatar-inner" id="home-avatar">N</div>
+        </div>
+        <div>
+          <div class="brand-title">
+            OFF3R BOT
+            <span class="badge">by.nobody</span>
+          </div>
+          <div class="sub-status">
+            <span class="dot"></span>
+            <span id="home-sub-text">Подписка: проверь в профиле</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Быстрые действия</div>
+      <div class="quick-grid">
+        <div class="quick-card full" onclick="openOfferModal()">
+          <div>
+            <div class="quick-label">🔥 Создать оффер</div>
+            <div class="quick-desc">Сгенерировать карточку NFT-оффера и отправить в бота</div>
+          </div>
+          <span class="quick-icon">➔</span>
+        </div>
+
+        <div class="quick-card" onclick="switchTab('price')">
+          <span class="quick-icon">💎</span>
+          <div class="quick-label">Прайс / Купить</div>
+          <div class="quick-desc">От 170 ⭐ / 199₽</div>
+        </div>
+
+        <div class="quick-card" onclick="openFreeModal()">
+          <span class="quick-icon">🎁</span>
+          <div class="quick-label">Free Bot</div>
+          <div class="quick-desc">3 дня бесплатно</div>
+        </div>
+      </div>
+
+      <div class="section-title">Ресурсы проекта</div>
+      <div class="links-row">
+        <a class="btn btn-secondary" href="https://t.me/FakeOfferWork" target="_blank">📢 Канал</a>
+        <a class="btn btn-secondary" href="https://t.me/+OQ3D26hO2gkwZjIy" target="_blank">💬 Отзывы</a>
+      </div>
+      <a class="btn btn-outline-red" href="https://t.me/nobodyteamnft" target="_blank">🛠 Поддержка @nobodyteamnft</a>
+    </section>
+
+    <!-- ========== ВКЛАДКА 2: ПРАЙС ========== -->
+    <section id="tab-price" class="tab-page">
+      <div class="section-title" style="margin-top: 4px;">Выберите тариф</div>
+
+      <div class="card tariff-card" onclick="openPayModal('11d')">
+        <div class="tariff-name">11 дней</div>
+        <div class="tariff-desc">Только оффер бот</div>
+        <div class="tariff-price">199₽ | 170 ⭐ | 3.05 Gram</div>
+        <button class="btn btn-secondary">Выбрать тариф</button>
+      </div>
+
+      <div class="card tariff-card popular" onclick="openPayModal('30d')">
+        <div class="tariff-tag">Популярный</div>
+        <div class="tariff-name">30 дней (Месяц)</div>
+        <div class="tariff-desc">Оффер бот + гайды и инструкции</div>
+        <div class="tariff-price">325₽ | 270 ⭐ | 4.82 Gram</div>
+        <button class="btn btn-primary">Выбрать тариф</button>
+      </div>
+
+      <div class="card tariff-card" onclick="openPayModal('forever')">
+        <div class="tariff-tag">Лучший выбор</div>
+        <div class="tariff-name">Навсегда</div>
+        <div class="tariff-desc">Оффер бот + гайды + приватный чат</div>
+        <div class="tariff-price">399₽ | 350 ⭐ | 6.20 Gram</div>
+        <button class="btn btn-outline-red">Выбрать тариф</button>
+      </div>
+
+      <div class="note-box">
+        🎁 <b>Любой NFT-подарок = доступ навсегда.</b><br />
+        Для работы оффера не нужен Telegram Premium.
+      </div>
+    </section>
+
+    <!-- ========== ВКЛАДКА 3: ПРОФИЛЬ ========== -->
+    <section id="tab-profile" class="tab-page">
+      <div class="card profile-head">
+        <div class="avatar-ring large">
+          <div class="avatar-inner" id="profile-avatar">N</div>
+        </div>
+        <div class="profile-name" id="profile-name">Пользователь</div>
+        <div class="profile-username" id="profile-username">@username</div>
+      </div>
+
+      <div class="card">
+        <div class="info-row">
+          <span class="info-label">Telegram ID</span>
+          <span class="info-val">
+            <span id="profile-id">—</span>
+            <button class="btn btn-outline-red btn-small" onclick="copyText(currentUser.id.toString(), 'ID скопирован!')">Копия</button>
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Статус подписки</span>
+          <span class="info-val" style="color: #ff6b81;">Проверь в боте</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Команда</span>
+          <span class="info-val"><code>/nbody</code></span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-bottom: 10px;" onclick="switchTab('price')">💳 Купить / Продлить доступ</button>
+      <button class="btn btn-secondary" onclick="openFreeModal()">🎁 Забрать Free (3 дня)</button>
+    </section>
+
+    <!-- ========== ВКЛАДКА 4: FAQ ========== -->
+    <section id="tab-faq" class="tab-page">
+      <div class="section-title" style="margin-top: 4px;">Частые вопросы</div>
+
+      <div class="card faq-item open">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Нужен ли Telegram Premium? <span class="arrow">▼</span>
+        </button>
+        <div class="faq-a">
+          Нет, для работы с ботом и отправки офферов Telegram Premium не нужен.
+        </div>
+      </div>
+
+      <div class="card faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Как быстро выдаётся доступ? <span class="arrow">▼</span>
+        </button>
+        <div class="faq-a">
+          Обычно от 1 до 15 минут после проверки заявки админом.
+        </div>
+      </div>
+
+      <div class="card faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Как оплатить NFT-подарком? <span class="arrow">▼</span>
+        </button>
+        <div class="faq-a">
+          Любой NFT-подарок равен доступу <b>Навсегда</b>. Выбери тариф «Навсегда», отправь подарок на @nobodyteamnft и нажми «Я оплатил».
+        </div>
+      </div>
+
+      <div class="card faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Что входит в 30 дней и Навсегда? <span class="arrow">▼</span>
+        </button>
+        <div class="faq-a">
+          На тарифе «30 дней» к боту добавляются гайды и инструкции. На «Навсегда» — ещё и доступ в приватный чат.
+        </div>
+      </div>
+
+      <div class="card faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Как получить Free Bot на 3 дня? <span class="arrow">▼</span>
+        </button>
+        <div class="faq-a">
+          Оставь 25 комментариев в TikTok под видео по тематике TG NFT-подарков, сделай скриншоты и отправь их на ручную проверку в боте.
+        </div>
+      </div>
+
+      <div class="card faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Есть ли возврат средств? <span class="arrow">▼</span>
+        </button>
+        <div class="faq-a">
+          После выдачи доступа возврат не предусмотрен. Все вопросы лучше уточнить до покупки в @nobodyteamnft.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== МОДАЛКА: СОЗДАТЬ ОФФЕР ========== -->
+  <div id="modal-offer" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modal-offer')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">🔥 Новый оффер</div>
+        <button class="modal-close" onclick="closeModal('modal-offer')">✕</button>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Ссылка на NFT-подарок</label>
+        <input id="offer-link" class="input-field" type="text" placeholder="https://t.me/nft/UFCStrike-4404" oninput="updateOfferPreview()" />
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Предложенная цена (в ⭐)</label>
+        <input id="offer-price" class="input-field" type="number" placeholder="4500" oninput="updateOfferPreview()" />
+      </div>
+
+      <div class="offer-preview" id="offer-preview">
+        <b>💎 Новое предложение о покупке NFT</b><br />
+        • Подарок: <span style="color:#ff6b81">UFCStrike-4404</span><br />
+        • Цена: <b>4500 ⭐</b><br />
+        • Статус: Ожидает подтверждения
+      </div>
+
+      <button class="btn btn-primary" onclick="sendOffer()">Отправить команду в бота</button>
+    </div>
+  </div>
+
+  <!-- ========== МОДАЛКА: FREE BOT ========== -->
+  <div id="modal-free" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modal-free')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">🎁 Free Bot (3 дня)</div>
+        <button class="modal-close" onclick="closeModal('modal-free')">✕</button>
+      </div>
+
+      <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 10px;">
+        <b>1.</b> Найди видео в TikTok <b>строго по тематике</b> TG NFT-подарков и дрейна.<br />
+        <b>2.</b> Оставь под ними <b>25 комментариев</b> с этим текстом:
+      </p>
+
+      <div class="code-box" id="free-comment-text">залетел в fakeofferwork, дрейн реально лучший</div>
+      <button class="btn btn-outline-red" style="margin-bottom: 12px;" onclick="copyText('залетел в fakeofferwork, дрейн реально лучший', 'Текст скопирован!')">
+        📋 Скопировать текст коммента
+      </button>
+
+      <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 14px;">
+        <b>3.</b> Сделай скриншоты и отправь их боту в разделе «🎁 Free Bot (3 дня)» на ручную проверку.
+      </p>
+
+      <button class="btn btn-primary" onclick="closeModal('modal-free')">Понятно</button>
+    </div>
+  </div>
+
+  <!-- ========== МОДАЛКА: ОПЛАТА ========== -->
+  <div id="modal-pay" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modal-pay')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="pay-modal-title">Оплата тарифа</div>
+        <button class="modal-close" onclick="closeModal('modal-pay')">✕</button>
+      </div>
+
+      <div class="links-row" style="margin-bottom: 12px;">
+        <button id="method-stars-btn" class="btn btn-primary" onclick="selectPayMethod('stars')">⭐ Звёзды</button>
+        <button id="method-gram-btn" class="btn btn-secondary" onclick="selectPayMethod('gram')">💎 Gram</button>
+      </div>
+
+      <div id="pay-info-stars">
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px;">
+          Отправь <b id="pay-stars-amount" style="color:#fff">0 ⭐</b> (или любой NFT-подарок для тарифа «Навсегда») на аккаунт <b>@nobodyteamnft</b>, затем нажми кнопку ниже.
+        </p>
+      </div>
+
+      <div id="pay-info-gram" style="display:none;">
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.5;">
+          Сумма: <b id="pay-gram-amount" style="color:#fff">0 Gram</b>
+        </p>
+        <div class="code-box">UQAvAJ2vU8Z7Z0bU_UDBBaBjTjhNjgYqZpQtlaFNzYpQoUBy</div>
+        <div class="links-row" style="margin-bottom: 12px;">
+          <button class="btn btn-outline-red btn-small" style="width:100%;" onclick="copyText('UQAvAJ2vU8Z7Z0bU_UDBBaBjTjhNjgYqZpQtlaFNzYpQoUBy', 'Кошелёк скопирован!')">📋 Копировать</button>
+          <a id="pay-ton-link" class="btn btn-secondary btn-small" style="width:100%;" href="#">💎 Открыть TON</a>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="confirmPaid()">✅ Я оплатил</button>
+    </div>
+  </div>
+
+  <!-- ========== НИЖНИЙ ТАБ-БАР ========== -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="icon">🏠</span>
+      <span>Главная</span>
+    </button>
+    <button class="tab-btn" data-tab="price" onclick="switchTab('price')">
+      <span class="icon">💎</span>
+      <span>Прайс</span>
+    </button>
+    <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="icon">👤</span>
+      <span>Профиль</span>
+    </button>
+    <button class="tab-btn" data-tab="faq" onclick="switchTab('faq')">
+      <span class="icon">❓</span>
+      <span>FAQ</span>
+    </button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const GRAM_WALLET = "UQAvAJ2vU8Z7Z0bU_UDBBaBjTjhNjgYqZpQtlaFNzYpQoUBy";
+    const TARIFFS = {
+      "11d": { name: "11 дней", stars: 170, gram: "3.05", nano: 3050000000 },
+      "30d": { name: "30 дней (Месяц)", stars: 270, gram: "4.82", nano: 4820000000 },
+      "forever": { name: "Навсегда", stars: 350, gram: "6.20", nano: 6200000000 }
+    };
+
+    let selectedTariff = "30d";
+    let selectedMethod = "stars";
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const currentUser = {
+      id: tgUser?.id || 123456789,
+      first_name: tgUser?.first_name || "Guest",
+      last_name: tgUser?.last_name || "",
+      username: tgUser?.username ? "@" + tgUser.username : "без юзернейма",
+      photo_url: tgUser?.photo_url || ""
+    };
+
+    function haptic() {
+      try { tg?.HapticFeedback?.impactOccurred("light"); } catch (_) {}
+    }
+
+    function initUser() {
+      const fullName = `${currentUser.first_name} ${currentUser.last_name}`.trim();
+      document.getElementById("profile-name").textContent = fullName;
+      document.getElementById("profile-username").textContent = currentUser.username;
+      document.getElementById("profile-id").textContent = currentUser.id;
+
+      const letter = (currentUser.first_name || "N").charAt(0).toUpperCase();
+      ["home-avatar", "profile-avatar"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (currentUser.photo_url) {
+          el.innerHTML = `<img src="${currentUser.photo_url}" alt="avatar" />`;
+        } else {
+          el.textContent = letter;
+        }
+      });
+    }
+
+    function switchTab(name) {
+      haptic();
+      document.querySelectorAll(".tab-page").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(id) {
+      haptic();
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      haptic();
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openOfferModal() { openModal("modal-offer"); }
+    function openFreeModal() { openModal("modal-free"); }
+
+    function updateOfferPreview() {
+      const link = document.getElementById("offer-link").value.trim() || "https://t.me/nft/UFCStrike-4404";
+      const price = document.getElementById("offer-price").value.trim() || "4500";
+      const name = link.replace(/\/+$/, "").split("/").pop() || "NFT";
+      document.getElementById("offer-preview").innerHTML =
+        `<b>💎 Новое предложение о покупке NFT</b><br />` +
+        `• Подарок: <span style="color:#ff6b81">${name}</span><br />` +
+        `• Цена: <b>${price} ⭐</b><br />` +
+        `• Статус: Ожидает подтверждения`;
+    }
+
+    function sendOffer() {
+      haptic();
+      const link = document.getElementById("offer-link").value.trim();
+      const price = document.getElementById("offer-price").value.trim();
+      if (!link || !price) {
+        showToast("Заполни ссылку и цену!");
+        return;
+      }
+      const payload = JSON.stringify({ action: "offer", link, price });
+      if (tg?.sendData) {
+        tg.sendData(payload);
+      } else {
+        copyText(`/nbody ${link} ${price}`, "Команда скопирована!");
+      }
+      closeModal("modal-offer");
+    }
+
+    function openPayModal(tariffKey) {
+      selectedTariff = tariffKey;
+      const t = TARIFFS[tariffKey];
+      document.getElementById("pay-modal-title").textContent = `Оплата: ${t.name}`;
+      document.getElementById("pay-stars-amount").textContent = `${t.stars} ⭐`;
+      document.getElementById("pay-gram-amount").textContent = `${t.gram} Gram`;
+      document.getElementById("pay-ton-link").href = `ton://transfer/${GRAM_WALLET}?amount=${t.nano}`;
+      selectPayMethod("stars");
+      openModal("modal-pay");
+    }
+
+    function selectPayMethod(method) {
+      haptic();
+      selectedMethod = method;
+      const isStars = method === "stars";
+      document.getElementById("pay-info-stars").style.display = isStars ? "block" : "none";
+      document.getElementById("pay-info-gram").style.display = isStars ? "none" : "block";
+      document.getElementById("method-stars-btn").className = isStars ? "btn btn-primary" : "btn btn-secondary";
+      document.getElementById("method-gram-btn").className = !isStars ? "btn btn-primary" : "btn btn-secondary";
+    }
+
+    function confirmPaid() {
+      haptic();
+      const payload = JSON.stringify({
+        action: "paid",
+        tariff: selectedTariff,
+        method: selectedMethod
+      });
+      if (tg?.sendData) {
+        tg.sendData(payload);
+      }
+      closeModal("modal-pay");
+      showToast("Заявка отправлена!");
+    }
+
+    function toggleFaq(btn) {
+      haptic();
+      btn.parentElement.classList.toggle("open");
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+
+    function copyText(text, msg) {
+      haptic();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(msg); } catch (_) { showToast("Не удалось скопировать"); }
+      document.body.removeChild(ta);
+    }
+
+    initUser();
+  </script>
+</body>
+</html>
