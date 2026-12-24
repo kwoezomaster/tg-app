@@ -44,7 +44,6 @@
       padding: 16px;
     }
 
-    /* Экраны (вкладки) */
     .tab-page {
       display: none;
       animation: fadeIn 0.24s ease;
@@ -57,7 +56,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Карточки */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -68,7 +66,6 @@
       margin-bottom: 12px;
     }
 
-    /* Хедер главной */
     .hero {
       display: flex;
       align-items: center;
@@ -155,7 +152,6 @@
       box-shadow: 0 0 8px rgba(255, 71, 87, 0.7);
     }
 
-    /* Кнопки */
     .btn {
       width: 100%;
       border: none;
@@ -200,7 +196,6 @@
       width: auto;
     }
 
-    /* Сетка быстрых действий */
     .section-title {
       font-size: 14px;
       font-weight: 700;
@@ -221,7 +216,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 14px;
+      padding: 18px 14px;
       text-align: left;
       color: #fff;
       cursor: pointer;
@@ -231,23 +226,11 @@
       transform: scale(0.97);
       border-color: var(--red);
     }
-    .quick-card.full {
-      grid-column: span 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: linear-gradient(135deg, rgba(255, 36, 66, 0.2), rgba(19, 19, 26, 0.95));
-      border-color: rgba(255, 36, 66, 0.45);
-    }
 
     .quick-icon {
-      font-size: 22px;
+      font-size: 24px;
       margin-bottom: 8px;
       display: block;
-    }
-    .quick-card.full .quick-icon {
-      margin-bottom: 0;
-      font-size: 28px;
     }
     .quick-label {
       font-size: 15px;
@@ -266,7 +249,6 @@
       margin-bottom: 10px;
     }
 
-    /* Тарифы */
     .tariff-card {
       position: relative;
       overflow: hidden;
@@ -317,7 +299,6 @@
       padding: 8px 6px;
     }
 
-    /* Профиль */
     .profile-head {
       text-align: center;
       padding: 20px 16px;
@@ -352,7 +333,6 @@
       gap: 8px;
     }
 
-    /* FAQ аккордеон */
     .faq-item {
       padding: 0;
       overflow: hidden;
@@ -390,31 +370,6 @@
       display: block;
     }
 
-    /* Поля ввода */
-    .input-group {
-      margin-bottom: 12px;
-    }
-    .input-label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    .input-field {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 12px;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-    }
-    .input-field:focus {
-      border-color: var(--red);
-    }
-
     .code-box {
       background: rgba(0, 0, 0, 0.45);
       border: 1px dashed rgba(255, 36, 66, 0.45);
@@ -427,17 +382,6 @@
       margin: 10px 0;
     }
 
-    .offer-preview {
-      background: rgba(255, 36, 66, 0.08);
-      border: 1px solid rgba(255, 36, 66, 0.35);
-      border-radius: 14px;
-      padding: 12px;
-      margin: 12px 0;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    /* Модалки */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -489,7 +433,6 @@
       cursor: pointer;
     }
 
-    /* Нижний таб-бар */
     .tab-bar {
       position: fixed;
       left: 0;
@@ -526,7 +469,6 @@
       color: var(--red);
     }
 
-    /* Тост */
     .toast {
       position: fixed;
       top: 18px;
@@ -568,21 +510,13 @@
           </div>
           <div class="sub-status">
             <span class="dot"></span>
-            <span id="home-sub-text">Подписка: проверь в профиле</span>
+            <span id="home-sub-text">Команда оффера: /nbody в боте</span>
           </div>
         </div>
       </div>
 
       <div class="section-title">Быстрые действия</div>
       <div class="quick-grid">
-        <div class="quick-card full" onclick="openOfferModal()">
-          <div>
-            <div class="quick-label">🔥 Создать оффер</div>
-            <div class="quick-desc">Сгенерировать карточку NFT-оффера и отправить в бота</div>
-          </div>
-          <span class="quick-icon">➔</span>
-        </div>
-
         <div class="quick-card" onclick="switchTab('price')">
           <span class="quick-icon">💎</span>
           <div class="quick-label">Прайс / Купить</div>
@@ -729,35 +663,6 @@
     </section>
   </div>
 
-  <!-- ========== МОДАЛКА: СОЗДАТЬ ОФФЕР ========== -->
-  <div id="modal-offer" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modal-offer')">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div class="modal-title">🔥 Новый оффер</div>
-        <button class="modal-close" onclick="closeModal('modal-offer')">✕</button>
-      </div>
-
-      <div class="input-group">
-        <label class="input-label">Ссылка на NFT-подарок</label>
-        <input id="offer-link" class="input-field" type="text" placeholder="https://t.me/nft/UFCStrike-4404" oninput="updateOfferPreview()" />
-      </div>
-
-      <div class="input-group">
-        <label class="input-label">Предложенная цена (в ⭐)</label>
-        <input id="offer-price" class="input-field" type="number" placeholder="4500" oninput="updateOfferPreview()" />
-      </div>
-
-      <div class="offer-preview" id="offer-preview">
-        <b>💎 Новое предложение о покупке NFT</b><br />
-        • Подарок: <span style="color:#ff6b81">UFCStrike-4404</span><br />
-        • Цена: <b>4500 ⭐</b><br />
-        • Статус: Ожидает подтверждения
-      </div>
-
-      <button class="btn btn-primary" onclick="sendOffer()">Отправить команду в бота</button>
-    </div>
-  </div>
-
   <!-- ========== МОДАЛКА: FREE BOT ========== -->
   <div id="modal-free" class="modal-backdrop" onclick="closeOnBackdrop(event, 'modal-free')">
     <div class="modal-sheet">
@@ -771,7 +676,7 @@
         <b>2.</b> Оставь под ними <b>25 комментариев</b> с этим текстом:
       </p>
 
-      <div class="code-box" id="free-comment-text">залетел в fakeofferwork, дрейн реально лучший</div>
+      <div class="code-box">залетел в fakeofferwork, дрейн реально лучший</div>
       <button class="btn btn-outline-red" style="margin-bottom: 12px;" onclick="copyText('залетел в fakeofferwork, дрейн реально лучший', 'Текст скопирован!')">
         📋 Скопировать текст коммента
       </button>
@@ -908,36 +813,7 @@
       if (e.target.id === id) closeModal(id);
     }
 
-    function openOfferModal() { openModal("modal-offer"); }
     function openFreeModal() { openModal("modal-free"); }
-
-    function updateOfferPreview() {
-      const link = document.getElementById("offer-link").value.trim() || "https://t.me/nft/UFCStrike-4404";
-      const price = document.getElementById("offer-price").value.trim() || "4500";
-      const name = link.replace(/\/+$/, "").split("/").pop() || "NFT";
-      document.getElementById("offer-preview").innerHTML =
-        `<b>💎 Новое предложение о покупке NFT</b><br />` +
-        `• Подарок: <span style="color:#ff6b81">${name}</span><br />` +
-        `• Цена: <b>${price} ⭐</b><br />` +
-        `• Статус: Ожидает подтверждения`;
-    }
-
-    function sendOffer() {
-      haptic();
-      const link = document.getElementById("offer-link").value.trim();
-      const price = document.getElementById("offer-price").value.trim();
-      if (!link || !price) {
-        showToast("Заполни ссылку и цену!");
-        return;
-      }
-      const payload = JSON.stringify({ action: "offer", link, price });
-      if (tg?.sendData) {
-        tg.sendData(payload);
-      } else {
-        copyText(`/nbody ${link} ${price}`, "Команда скопирована!");
-      }
-      closeModal("modal-offer");
-    }
 
     function openPayModal(tariffKey) {
       selectedTariff = tariffKey;
